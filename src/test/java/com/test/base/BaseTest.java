@@ -28,21 +28,21 @@ public class BaseTest {
 
     @BeforeMethod(alwaysRun = true)
     public void setUp() {
-        // 本机路径可配置；CI 环境没有这些路径，为空时交给 Selenium Manager 自动匹配驱动
-        String driverPath = Config.getOrDefault("driver.path", "");
-        if (!driverPath.isEmpty()) {
-            System.setProperty("webdriver.chrome.driver", driverPath);
-        }
-
         boolean headless = Boolean.parseBoolean(
                 System.getProperty("headless", Config.getOrDefault("headless", "false")));
 
         ChromeOptions options = new ChromeOptions();
-        String chromeBin = Config.getOrDefault("chrome.bin", "");
-        if (!chromeBin.isEmpty()) {
-            options.setBinary(chromeBin);
-        }
-        if (headless) {
+        // 本机路径只在本地跑时生效；流水线（headless）交给 Selenium Manager 自动匹配驱动
+        if (!headless) {
+            String driverPath = Config.getOrDefault("driver.path", "");
+            if (!driverPath.isEmpty()) {
+                System.setProperty("webdriver.chrome.driver", driverPath);
+            }
+            String chromeBin = Config.getOrDefault("chrome.bin", "");
+            if (!chromeBin.isEmpty()) {
+                options.setBinary(chromeBin);
+            }
+        } else {
             options.addArguments("--headless=new",
                     "--no-sandbox",
                     "--disable-dev-shm-usage",
