@@ -28,17 +28,33 @@ public class BaseTest {
 
     @BeforeMethod(alwaysRun = true)
     public void setUp() {
-        // 驱动与浏览器路径都从 config.properties 读，换机器只改配置
-        System.setProperty("webdriver.chrome.driver", Config.get("driver.path"));
+        // 本机路径可配置；CI 环境没有这些路径，为空时交给 Selenium Manager 自动匹配驱动
+        String driverPath = Config.getOrDefault("driver.path", "");
+        if (!driverPath.isEmpty()) {
+            System.setProperty("webdriver.chrome.driver", driverPath);
+        }
+
+        boolean headless = Boolean.parseBoolean(
+                System.getProperty("headless", Config.getOrDefault("headless", "false")));
 
         ChromeOptions options = new ChromeOptions();
-        //使用chrome for testing
-        options.setBinary(Config.get("chrome.bin"));
+        String chromeBin = Config.getOrDefault("chrome.bin", "");
+        if (!chromeBin.isEmpty()) {
+            options.setBinary(chromeBin);
+        }
+        if (headless) {
+            options.addArguments("--headless=new",
+                    "--no-sandbox",
+                    "--disable-dev-shm-usage",
+                    "--window-size=1920,1080");
+        }
 
         driver = new ChromeDriver(options);
-        driver.manage().window().maximize();
-        wait = new WebDriverWait(driver, Duration.ofSeconds(Config.getInt("timeout")));
-
+        if (!headless) {
+            driver.manage().window().maximize();
+        }
+        wait = new WebDriverWait(driver, Duration.ofSeconds(
+                Config.getIntOrDefault("timeout", 10)));
     }
 
     /*@AfterMethod(alwaysRun = true)

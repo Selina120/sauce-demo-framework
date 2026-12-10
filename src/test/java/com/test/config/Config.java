@@ -34,4 +34,17 @@ public class Config {
     public static int getInt(String key) {
         return Integer.parseInt(get(key));
     }
+
+    /** 取配置，缺失时返回默认值（CI 环境没有本机路径时用） */
+    public static String getOrDefault(String key, String defaultValue) {
+        String value = PROPS.getProperty(key);
+        if (value == null || value.trim().isEmpty()) {
+            return defaultValue;
+        }
+        return value.trim();
+    }
+
+    public static int getIntOrDefault(String key, int defaultValue) {
+        return Integer.parseInt(getOrDefault(key, String.valueOf(defaultValue)));
+    }
 }
