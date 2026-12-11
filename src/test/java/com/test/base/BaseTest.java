@@ -25,14 +25,17 @@ public class BaseTest {
 
     protected WebDriver driver;
     protected WebDriverWait wait;
-
+    /**
+     每条用例启一个独立浏览器会话，结束后 quit，保证用例之间状态隔离；
+     */
     @BeforeMethod(alwaysRun = true)
     public void setUp() {
+        long t0 = System.currentTimeMillis();
+
         boolean headless = Boolean.parseBoolean(
                 System.getProperty("headless", Config.getOrDefault("headless", "false")));
 
         ChromeOptions options = new ChromeOptions();
-        // 本机路径只在本地跑时生效；流水线（headless）交给 Selenium Manager 自动匹配驱动
         if (!headless) {
             String driverPath = Config.getOrDefault("driver.path", "");
             if (!driverPath.isEmpty()) {
@@ -49,13 +52,21 @@ public class BaseTest {
                     "--window-size=1920,1080");
         }
 
+        long t1 = System.currentTimeMillis();
         driver = new ChromeDriver(options);
+        long browserStart = System.currentTimeMillis() - t1;
+
         if (!headless) {
             driver.manage().window().maximize();
         }
         wait = new WebDriverWait(driver, Duration.ofSeconds(
                 Config.getIntOrDefault("timeout", 10)));
+
+        long total = System.currentTimeMillis() - t0;
+        System.out.println("[TIMING] browser start = " + browserStart
+                + " ms, setUp total = " + total + " ms");
     }
+
 
     /*@AfterMethod(alwaysRun = true)
     public void tearDown() {
@@ -65,6 +76,7 @@ public class BaseTest {
         }
     }
     */
+    // 失败先截图，再关闭浏览器；isolated session 由新 driver + quit 保证
     @AfterMethod(alwaysRun = true)
     public void tearDown(ITestResult result) {
         if (driver != null) {
@@ -79,8 +91,13 @@ public class BaseTest {
                     System.out.println("screenshot failed: " + e.getMessage());
                 }
             }
-            driver.quit();
-            driver = null;
+            long t2 = System.currentTimeMillis();
+            try {
+                driver.quit();
+            } finally {
+                System.out.println("[TIMING] browser quit = " + (System.currentTimeMillis() - t2) + " ms");
+                driver = null;
+            }
         }
     }
 
