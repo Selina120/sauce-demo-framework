@@ -2,6 +2,7 @@ package com.test.pages;
 
 import com.test.config.Config;
 import org.openqa.selenium.By;
+import org.openqa.selenium.TimeoutException;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.WebDriverWait;
@@ -39,6 +40,16 @@ public class InventoryPage {
     }
 
     public void goToCart() {
-        wait.until(ExpectedConditions.elementToBeClickable(cartLink)).click();
+        for (int i = 0; i < 3; i++) {
+            wait.until(ExpectedConditions.elementToBeClickable(cartLink)).click();
+            try {
+                wait.until(ExpectedConditions.urlContains("cart.html"));
+                return;
+            } catch (TimeoutException e) {
+                // 没跳转，重试一次
+            }
+        }
+        throw new IllegalStateException("点击购物车后未跳转到 cart 页面");
     }
+
 }
