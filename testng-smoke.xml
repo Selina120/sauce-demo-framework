@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- 冒烟清单：每次 push / PR 只跑这一份，追求快反馈（目标 10 分钟内）。
+     只装 smoke 组，不含回归用例。 -->
+<suite name="SauceDemo Smoke" verbose="1" parallel="classes" thread-count="2">
+
+    <test name="Smoke">
+        <groups>
+            <run>
+                <include name="smoke"/>
+            </run>
+        </groups>
+        <packages>
+            <package name="com.test.tests"/>
+        </packages>
+    </test>
+
+</suite>
