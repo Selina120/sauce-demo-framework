@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- 回归清单：夜间定时或发布前跑，跑得慢没关系，因为不在每次 push 的关键路径上。
+     只装 regression 组，不重复跑冒烟用例。 -->
+<suite name="SauceDemo Regression" verbose="1" parallel="classes" thread-count="2">
+
+    <test name="Regression">
+        <groups>
+            <run>
+                <include name="regression"/>
+            </run>
+        </groups>
+        <packages>
+            <package name="com.test.tests"/>
+        </packages>
+    </test>
+
+</suite>
