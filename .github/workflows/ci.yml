@@ -5,6 +5,9 @@ on:
     branches: [ main ]
   pull_request:
   workflow_dispatch:
+  schedule:
+    # 每天 00:00 北京时间（GitHub 用 UTC，16:00 UTC = 次日 00:00 CST）
+    - cron: '0 16 * * *'
 
 jobs:
   test:
@@ -26,10 +29,19 @@ jobs:
         with:
           chrome-version: stable
 
-      - name: Run tests in headless mode
+      # 白天：push / PR / 手动，只跑冒烟（快反馈）
+      - name: Run smoke tests in headless mode
+        if: github.event_name != 'schedule'
         env:
           CHROME_BIN: ${{ steps.setup-chrome.outputs.chrome-path }}
         run: mvn -B clean test -Dheadless=true
+
+      # 夜间：定时触发，只跑全量回归
+      - name: Run full regression in headless mode
+        if: github.event_name == 'schedule'
+        env:
+          CHROME_BIN: ${{ steps.setup-chrome.outputs.chrome-path }}
+        run: mvn -B clean test -Dheadless=true -Dsuite.xml=testng-regression.xml
 
       - name: Upload reports and screenshots
         if: always()
