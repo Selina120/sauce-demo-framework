@@ -29,6 +29,8 @@ public class BuyFlowTest extends BaseTest {
         // 2. 加购 + 角标断言（把失败点前移）
         InventoryPage inventory = new InventoryPage(driver);
         sa.assertEquals(inventory.getTitle(), "Products", "登录后未进入商品列表页");
+        Reporter.log("headless=" + System.getProperty("headless", "false")
+                + "，加购按钮是否被遮挡: " + inventory.isBackpackHitByPointer(), true);
         inventory.addBackpackToCart();
         sa.assertEquals(inventory.getCartBadge(), "1", "加购失败，购物车数量不是 1");
         Reporter.log("2. 加购并校验角标", true);
