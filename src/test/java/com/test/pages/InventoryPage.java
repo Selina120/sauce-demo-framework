@@ -31,10 +31,6 @@ public class InventoryPage {
         return wait.until(ExpectedConditions.visibilityOfElementLocated(pageTitle)).getText();
     }
 
-    public void addBackpackToCart() {
-        wait.until(ExpectedConditions.elementToBeClickable(addBackpack)).click();
-    }
-
     public String getCartBadge() {
         return wait.until(ExpectedConditions.visibilityOfElementLocated(cartBadge)).getText();
     }
@@ -50,6 +46,19 @@ public class InventoryPage {
             }
         }
         throw new IllegalStateException("点击购物车后未跳转到 cart 页面");
+    }
+    public void addBackpackToCart() {
+        for (int i = 0; i < 3; i++) {
+            wait.until(ExpectedConditions.elementToBeClickable(addBackpack)).click();
+            try {
+                wait.until(ExpectedConditions.visibilityOfElementLocated(cartBadge));
+                return;
+                // 角标出现，加购成功
+            } catch (TimeoutException e) {
+                // 角标没出现，可能点击丢失，重试一
+            }
+        }
+        throw new IllegalStateException("点击加购后角标未出现");
     }
 
 }
